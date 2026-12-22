@@ -12,6 +12,7 @@ jobs:
         run: |
           flutter create app --project-name kol_haga --org com.kolhaga
           sed -i "s|package:material_ui/material_ui.dart|package:flutter/material.dart|" main.dart
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' app/android/app/src/main/AndroidManifest.xml
           cp main.dart app/lib/main.dart
           cd app
           flutter build apk --release
