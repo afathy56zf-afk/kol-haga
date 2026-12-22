@@ -10,9 +10,15 @@ jobs:
           channel: stable
       - name: Build
         run: |
-          flutter create app --project-name kol_haga --org com.kolhaga
-          sed -i "s|package:material_ui/material_ui.dart|package:flutter/material.dart|" main.dart
-          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' app/android/app/src/main/AndroidManifest.xml
+          flutter create app --project-name kol_haga
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' app/android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:label="[^"]*"|android:label="كل حاجة"|' app/android/app/src/main/AndroidManifest.xml
+          rm -rf app/android/app/src/main/res/mipmap-anydpi-v26
+          convert IMG-20261223-WA5486.jpg -resize 48x48 app/android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          convert IMG-20261223-WA5486.jpg -resize 72x72 app/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          convert IMG-20261223-WA5486.jpg -resize 96x96 app/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          convert IMG-20261223-WA5486.jpg -resize 144x144 app/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          convert IMG-20261223-WA5486.jpg -resize 192x192 app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           cp main.dart app/lib/main.dart
           cd app
           flutter build apk --release
