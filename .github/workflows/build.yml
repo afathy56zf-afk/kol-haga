@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Build
+        run: |
+          flutter create app --project-name kol_haga --org com.kolhaga
+          sed -i "s|package:material_ui/material_ui.dart|package:flutter/material.dart|" main.dart
+          cp main.dart app/lib/main.dart
+          cd app
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kol-haga-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
