@@ -1,6 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier<ThemeMode>(ThemeMode.system);
-void main() => runApp(const KolHagaApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  runApp(const KolHagaApp());
+}
 
 const walletNumber = '01029030334';
 const deposit = 50;
@@ -141,7 +147,72 @@ class _SplashPageState extends State<SplashPage> {
   }
 }
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final emailC = TextEditingController();
+  final passC = TextEditingController();
+  bool isNew = false;
+  bool loading = false;
+  String error = '';
+
+  Future<void> submit() async {
+    final email = emailC.text.trim();
+    final pass = passC.text.trim();
+    if (!email.contains('@') || pass.length < 6) {
+      setState(() => error = 'اكتب جيميل صح وباسورد 6 حروف على الأقل');
+      return;
+    }
+    setState(() { loading = true; error = ''; });
+    try {
+      if (isNew) {
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(email: email, password: pass);
+      } else {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: pass);
+      }
+      if (!mounted) return;
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomePage()));
+    } on FirebaseAuthException catch (e) {
+      setState(() => error = e.code == 'email-already-in-use'
+          ? 'الجيميل ده متسجل قبل كده، دوس دخول'
+          : 'الجيميل أو الباسورد غلط');
+    }
+    if (mounted) setState(() => loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(isNew ? 'إنشاء حساب' : 'تسجيل الدخول')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          TextField(controller: emailC, keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'الجيميل', border: OutlineInputBorder())),
+          const SizedBox(height: 14),
+          TextField(controller: passC, obscureText: true,
+              decoration: const InputDecoration(labelText: 'كلمة المرور', border: OutlineInputBorder())),
+          if (error.isNotEmpty) Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text(error, style: const TextStyle(color: Colors.red))),
+          const SizedBox(height: 20),
+          SizedBox(width: double.infinity, height: 50,
+            child: ElevatedButton(onPressed: loading ? null : submit,
+              child: Text(loading ? 'استنى...' : (isNew ? 'إنشاء حساب' : 'دخول')))),
+          TextButton(
+            onPressed: () => setState(() { isNew = !isNew; error = ''; }),
+            child: Text(isNew ? 'عندي حساب، عايز أدخل' : 'معنديش حساب، عايز أسجل')),
+        ]),
+      ),
+    );
+  }
+}
+
+class LoginPageeageLoginPageLoginPageLoginPageLoginPagegeoginPageolinPageoldginPageologinPageo extends StatelessWidget {
   const LoginPage({super.key});
 
   @override
