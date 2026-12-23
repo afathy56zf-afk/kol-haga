@@ -747,7 +747,14 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: Text(titles[page]),
         actions: [
-          IconButton(
+                    ValueListenableBuilder<ThemeMode>(
+              valueListenable: themeNotifier,
+              builder: (context, mode, _) => IconButton(
+                icon: Icon(mode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode),
+                onPressed: () => themeNotifier.value =
+                    mode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+              ),
+            ),  IconButton(
             icon: const Icon(Icons.support_agent),
             onPressed: support,
           ),
