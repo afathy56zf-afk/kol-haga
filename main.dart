@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
+final ValueNotifier<bool> themeNotifier = ValueNotifier<bool>(false);
 void main() => runApp(const KolHagaApp());
 
 const walletNumber = '01029030334';
