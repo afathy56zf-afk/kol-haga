@@ -92,7 +92,7 @@ class _SplashPageState extends State<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFF2E88),
+      backgroundColor: Colors.white,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -110,7 +110,7 @@ class _SplashPageState extends State<SplashPage> {
             const Text(
               'كل حاجة',
               style: TextStyle(
-                color: Colors.white,
+                color: Color(0xFF4B1D9E),
                 fontSize: 42,
                 fontWeight: FontWeight.bold,
               ),
@@ -118,7 +118,7 @@ class _SplashPageState extends State<SplashPage> {
             const SizedBox(height: 8),
             const Text(
               'كل اللي تحتاجه في مكان واحد',
-              style: TextStyle(color: Colors.white70, fontSize: 16),
+              style: TextStyle(color: Color(0xFF4B1D9E), fontSize: 16),
             ),
             const SizedBox(height: 48),
             const SizedBox(
