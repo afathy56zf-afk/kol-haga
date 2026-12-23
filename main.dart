@@ -39,21 +39,29 @@ const products = [
   Product('عطر رجالي', 'الجمال', 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=600', 'ثبات 12 ساعة، 100 مل، رائحة خشبية فاخرة.', 349, 499, 4.7),
   Product('كريم مرطب', 'الجمال', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600', 'ترطيب عميق بالهيالورونيك، مناسب لكل أنواع البشرة.', 129, 180, 4.3),
 ];
-
+final themeModeNotifier = ValueNotifier<ThemeMode>(ThemeMode.dark);
 class KolHagaApp extends StatelessWidget {
   const KolHagaApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+      return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeModeNotifier,
+      builder: (context, mode, _) {
+        return MaterialApp(  
       debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF14101F),
-      ),
+                theme: ThemeData.light().copyWith(
+            scaffoldBackgroundColor: Colors.white,
+          ),
+          darkTheme: ThemeData.dark().copyWith(
+            scaffoldBackgroundColor: const Color(0xFF000000),
+          ),
+          themeMode: mode,
       home: const Directionality(
         textDirection: TextDirection.rtl,
         child: SplashPage(),
       ),
+    );      },
     );
   }
 }
