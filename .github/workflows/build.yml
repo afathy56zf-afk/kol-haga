@@ -20,6 +20,12 @@ jobs:
           cp IMG-20261223-WA1257.jpg app/assets/logo.jpg
           printf '  assets:\n    - assets/logo.jpg\n' >> app/pubspec.yaml
           cp main.dart app/lib/main.dart
+                    cp pubspec.yaml app/pubspec.yaml
+          printf "\n  assets:\n    - icon.png\n" >> app/pubspec.yaml
+          cp "google-services (1).json" app/android/app/google-services.json
+          sed -i 's/com.example.kol_haga/com.kolhaga.app/g' app/android/app/build.gradle.kts
+          sed -i 's/id("org.jetbrains.kotlin.android")/id("com.google.gms.google-services") version "4.4.2" apply false\n    id("org.jetbrains.kotlin.android")/' app/android/settings.gradle.kts
+          sed -i 's/id("com.android.application")/id("com.android.application")\n    id("com.google.gms.google-services")/' app/android/app/build.gradle.kts
           cd app
           flutter build apk --release
       - uses: actions/upload-artifact@v4
