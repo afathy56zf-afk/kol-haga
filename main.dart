@@ -84,7 +84,7 @@ class _SplashPageState extends State<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFFFF2E88),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
