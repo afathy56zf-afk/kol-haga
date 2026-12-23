@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "259583473616",
+    "project_id": "kol-haga-17feb",
+    "storage_bucket": "kol-haga-17feb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:259583473616:android:db560e8fdfb38931d3abd5",
+        "android_client_info": {
+          "package_name": "com.kolhaga.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "259583473616-akjs3kedvee9otc39nte6jl4t42dq04i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFxoEvjBYyl1oHhMy0egZpBIwfcBTZ-7k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "259583473616-akjs3kedvee9otc39nte6jl4t42dq04i.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
