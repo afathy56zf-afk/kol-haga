@@ -15,9 +15,9 @@ jobs:
           sed -i 's|android:label="[^"]*"|android:label="كل حاجة"|' app/android/app/src/main/AndroidManifest.xml
           rm -rf app/android/app/src/main/res/mipmap-anydpi-v26
           pip install Pillow
-          python3 -c "from PIL import Image; im=Image.open('IMG-20261223-WA5486.jpg').convert('RGB'); im.thumbnail((900,900)); c=Image.new('RGB',(1024,1024),(0,0,0)); c.paste(im,((1024-im.width)//2,(1024-im.height)//2)); [c.resize((s,s)).save(f'app/android/app/src/main/res/mipmap-{d}/ic_launcher.png') for s,d in [(48,'mdpi'),(72,'hdpi'),(96,'xhdpi'),(144,'xxhdpi'),(192,'xxxhdpi')]]"
+          python3 -c "from PIL import Image; im=Image.open('IMG-20261223-WA1257.jpg').convert('RGB'); im.thumbnail((900,900)); c=Image.new('RGB',(1024,1024),(0,0,0)); c.paste(im,((1024-im.width)//2,(1024-im.height)//2)); [c.resize((s,s)).save(f'app/android/app/src/main/res/mipmap-{d}/ic_launcher.png') for s,d in [(48,'mdpi'),(72,'hdpi'),(96,'xhdpi'),(144,'xxhdpi'),(192,'xxxhdpi')]]"
           mkdir -p app/assets
-          cp IMG-20261223-WA5486.jpg app/assets/logo.jpg
+          cp IMG-20261223-WA1257.jpg app/assets/logo.jpg
           printf '  assets:\n    - assets/logo.jpg\n' >> app/pubspec.yaml
           cp main.dart app/lib/main.dart
           cd app
