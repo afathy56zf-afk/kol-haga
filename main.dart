@@ -82,7 +82,7 @@ class _SplashPageState extends State<SplashPage> {
         MaterialPageRoute(
           builder: (_) => const Directionality(
             textDirection: TextDirection.rtl,
-            child: HomePage(),
+            child: LoginPage(),
           ),
         ),
       );
@@ -141,6 +141,54 @@ class _SplashPageState extends State<SplashPage> {
   }
 }
 
+class LoginPage extends StatelessWidget {
+  const LoginPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('تسجيل الدخول')),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const TextField(
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(
+                labelText: 'رقم الموبايل أو الجيميل',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const TextField(
+              obscureText: true,
+              decoration: InputDecoration(
+                labelText: 'كلمة السر',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const HomePage(),
+                    ),
+                  );
+                },
+                child: const Text('دخول'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
