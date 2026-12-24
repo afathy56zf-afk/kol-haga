@@ -450,7 +450,7 @@ class _HomePageState extends State<HomePage> {
     showDialog(
       context: context,
       builder: (dialogContext) {
-        return const AlertDialog(
+        return          co(
           title: Text('خدمة العملاء'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -462,6 +462,14 @@ class _HomePageState extends State<HomePage> {
                       TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               SizedBox(height: 8),
               Text('يومياً من 10 صباحاً لحد 10 مساءً'),
+              const SizedBox(height: 12),
+ElevatedButton(
+  onPressed: () async {
+    final uri = Uri.parse('https://wa.me/201029030334');
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  },
+  child: const Text('فتح واتساب'),
+),
             ],
           ),
         );
@@ -998,90 +1006,82 @@ class PhoneLoginPage extends StatefulWidget {
 }
 
 class _PhoneLoginPageState extends State<PhoneLoginPage> {
-  final phoneCtrl = TextEditingController();
-  final codeCtrl = TextEditingController();
-  String? verificationId;
+  final emailCtrl = TextEditingController();
+  final passCtrl = TextEditingController();
   bool loading = false;
+  bool isLogin = true;
 
-  Future<void> sendCode() async {
-    setState(() => loading = true);
-    var phone = phoneCtrl.text.trim();
-    if (phone.startsWith('0')) phone = '+20${phone.substring(1)}';
-    await FirebaseAuth.instance.verifyPhoneNumber(
-      phoneNumber: phone,
-      verificationCompleted: (cred) async {
-        await FirebaseAuth.instance.signInWithCredential(cred);
-        if (mounted) {
-          Navigator.pushReplacement(context,
-              MaterialPageRoute(builder: (_) => const HomePage()));
-        }
-      },
-      verificationFailed: (e) {
-        setState(() => loading = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message ?? 'حصل غلط')));
-      },
-      codeSent: (id, _) {
-        setState(() {
-          verificationId = id;
-          loading = false;
-        });
-      },
-      codeAutoRetrievalTimeout: (id) => verificationId = id,
-    );
-  }
-
-  Future<void> verifyCode() async {
+  Future<void> submit() async {
     setState(() => loading = true);
     try {
-      final cred = PhoneAuthProvider.credential(
-          verificationId: verificationId!, smsCode: codeCtrl.text.trim());
-      await FirebaseAuth.instance.signInWithCredential(cred);
-      if (mounted) {
-        Navigator.pushReplacement(context,
-            MaterialPageRoute(builder: (_) => const HomePage()));
+      if (isLogin) {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: emailCtrl.text.trim(),
+          password: passCtrl.text.trim(),
+        );
+      } else {
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: emailCtrl.text.trim(),
+          password: passCtrl.text.trim(),
+        );
       }
-    } catch (e) {
-      setState(() => loading = false);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('الكود غلط')));
+    } on FirebaseAuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message ?? 'حصل خطأ')),
+        );
+      }
     }
+    if (mounted) setState(() => loading = false);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('الدخول برقم الفون')),
+      appBar: AppBar(title: const Text('تسجيل الدخول')),
       body: Padding(
         padding: const EdgeInsets.all(20),
-        child: Column(children: [
-          TextField(
-            controller: phoneCtrl,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-                labelText: 'رقم الفون', hintText: '01xxxxxxxxx'),
-          ),
-          const SizedBox(height: 16),
-          if (verificationId != null)
+        child: Column(
+          children: [
             TextField(
-              controller: codeCtrl,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'كود التأكيد'),
+              controller: emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'الإيميل',
+                border: OutlineInputBorder(),
+              ),
             ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: loading
-                ? null
-                : (verificationId == null ? sendCode : verifyCode),
-            child: Text(loading
-                ? 'استنى...'
-                : (verificationId == null ? 'ابعت الكود' : 'تأكيد')),
-          ),
-        ]),
+            const SizedBox(height: 16),
+            TextField(
+              controller: passCtrl,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'الباسورد',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: loading ? null : submit,
+              child: Text(loading
+                  ? 'استنى...'
+                  : isLogin
+                      ? 'دخول'
+                      : 'إنشاء حساب'),
+            ),
+            TextButton(
+              onPressed: () => setState(() => isLogin = !isLogin),
+              child: Text(isLogin
+                  ? 'معندكش حساب؟ اعمل حساب'
+                  : 'عندك حساب؟ ادخل'),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
+  
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
@@ -1094,15 +1094,58 @@ class ProfilePage extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            CircleAvatar(
-              radius: 50,
-              backgroundImage: user?.photoURL != null
-                  ? NetworkImage(user!.photoURL!)
-                  : null,
-              child: user?.photoURL == null
-                  ? const Icon(Icons.person, size: 50)
-                  : null,
-            ),
+            GestureDetector(
+  onTap: () async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+    );
+    if (picked == null) return;
+
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final ref = FirebaseStorage.instance
+        .ref()
+        .child('profile_images/$uid.jpg');
+
+    await ref.putFile(File(picked.path));
+    final url = await ref.getDownloadURL();
+
+    await FirebaseAuth.instance.currentUser!
+        .updatePhotoURL(url);
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .set({'photoURL': url}, SetOptions(merge: true));
+
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم تحديث الصورة')),
+      );
+    }
+  },
+  child: Stack(
+    children: [
+      CircleAvatar(
+        radius: 50,
+        backgroundImage: user?.photoURL != null
+            ? NetworkImage(user!.photoURL!)
+            : null,
+        child: user?.photoURL == null
+            ? const Icon(Icons.person, size: 50)
+            : null,
+      ),
+      const Positioned(
+        bottom: 0,
+        right: 0,
+        child: CircleAvatar(
+          radius: 16,
+          child: Icon(Icons.camera_alt, size: 16),
+        ),
+      ),
+    ],
+  ),
+),
             const SizedBox(height: 16),
             Text(user?.displayName ?? 'عميلنا العزيز',
                 style: const TextStyle(
