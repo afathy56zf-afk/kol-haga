@@ -212,8 +212,8 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-class LoginPageeageLoginPageLoginPageLoginPageLoginPagegeoginPageolinPageoldginPageologinPageo extends StatelessWidget {
-  const LoginPage({super.key});
+class Loginpageold extends StatelessWidget {
+  const Loginpageold({super.key});
 
   @override
   Widget build(BuildContext context) {
