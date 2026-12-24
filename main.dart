@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:io';
+import 'dart:convert';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
@@ -868,19 +870,16 @@ Widget profileTab() {
   Future<void> pickPhoto() async {
     final picked = await ImagePicker().pickImage(
       source: ImageSource.gallery,
-      imageQuality: 70,
+      imageQuality: 60,
+      maxWidth: 400,
     );
     if (picked == null || user == null) return;
     try {
-      final ref = FirebaseStorage.instance
-          .ref('profile_photos/${user.uid}.jpg');
-      await ref.putFile(File(picked.path));
-      final url = await ref.getDownloadURL();
-      await user.updatePhotoURL(url);
+      final bytes = await picked.readAsBytes();
       await FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
-          .set({'photoUrl': url, 'email': user.email, 'phone': user.phoneNumber},
+          .set({'photoBase64': base64Encode(bytes), 'email': user.email, 'phone': user.phoneNumber},
               SetOptions(merge: true));
       await user.reload();
       if (mounted) setState(() {});
@@ -895,17 +894,21 @@ Widget profileTab() {
   return ListView(
     padding: const EdgeInsets.all(24),
     children: [
-      GestureDetector(
-        onTap: pickPhoto,
-        child: CircleAvatar(
-          radius: 40,
-          backgroundImage:
-              user?.photoURL != null ? NetworkImage(user!.photoURL!) : null,
-          child: user?.photoURL == null
-              ? const Icon(Icons.add_a_photo, size: 40)
-              : null,
-        ),
+      StreamBuilder<DocumentSnapshot>(
+  stream: user == null ? null : FirebaseFirestore.instance.collection('users').doc(user.uid).snapshots(),
+  builder: (context, snap) {
+    final data = snap.data?.data() as Map<String, dynamic>?;
+    final photo = data?['photoBase64'] as String?;
+    return GestureDetector(
+      onTap: pickPhoto,
+      child: CircleAvatar(
+        radius: 40,
+        backgroundImage: photo != null ? MemoryImage(base64Decode(photo)) : null,
+        child: photo == null ? const Icon(Icons.add_a_photo, size: 40) : null,
       ),
+    );
+  },
+),
       const SizedBox(height: 16),
       Text(
         user?.displayName ?? user?.email ?? user?.phoneNumber ?? 'مستخدم',
