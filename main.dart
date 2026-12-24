@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:image_picker/image_picker.dart';
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier<ThemeMode>(ThemeMode.system);
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -860,22 +864,58 @@ class _HomePageState extends State<HomePage> {
   }
 Widget profileTab() {
   final user = FirebaseAuth.instance.currentUser;
+
+  Future<void> pickPhoto() async {
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+    );
+    if (picked == null || user == null) return;
+    try {
+      final ref = FirebaseStorage.instance
+          .ref('profile_photos/${user.uid}.jpg');
+      await ref.putFile(File(picked.path));
+      final url = await ref.getDownloadURL();
+      await user.updatePhotoURL(url);
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .set({'photoUrl': url, 'email': user.email, 'phone': user.phoneNumber},
+              SetOptions(merge: true));
+      await user.reload();
+      if (mounted) setState(() {});
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('حصل خطأ: $e')));
+      }
+    }
+  }
+
   return ListView(
     padding: const EdgeInsets.all(24),
     children: [
-      const CircleAvatar(
-        radius: 40,
-        child: Icon(Icons.person, size: 40),
+      GestureDetector(
+        onTap: pickPhoto,
+        child: CircleAvatar(
+          radius: 40,
+          backgroundImage:
+              user?.photoURL != null ? NetworkImage(user!.photoURL!) : null,
+          child: user?.photoURL == null
+              ? const Icon(Icons.add_a_photo, size: 40)
+              : null,
+        ),
       ),
       const SizedBox(height: 16),
       Text(
-        user?.phoneNumber ?? 'مستخدم',
+        user?.displayName ?? user?.email ?? user?.phoneNumber ?? 'مستخدم',
         textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-        ),
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
       ),
+      if (user?.email != null)
+        Text(user!.email!, textAlign: TextAlign.center),
+      if (user?.phoneNumber != null)
+        Text(user!.phoneNumber!, textAlign: TextAlign.center),
       const SizedBox(height: 24),
       ElevatedButton.icon(
         onPressed: () async {
@@ -883,9 +923,7 @@ Widget profileTab() {
           if (!mounted) return;
           Navigator.pushAndRemoveUntil(
             context,
-            MaterialPageRoute(
-              builder: (_) => PhoneLoginPage(),
-            ),
+            MaterialPageRoute(builder: (_) => PhoneLoginPage()),
             (r) => false,
           );
         },
