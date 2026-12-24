@@ -86,10 +86,12 @@ class _SplashPageState extends State<SplashPage> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => const Directionality(
+          builder: (_) =>Directionality(
             textDirection: TextDirection.rtl,
-            child: LoginPage(),
-          ),
+              child: FirebaseAuth.instance.currentUser != null
+                  ? const HomePage()
+                  : const LoginPage(),
+         ), 
         ),
       );
     });
@@ -206,6 +208,12 @@ class _LoginPageState extends State<LoginPage> {
           TextButton(
             onPressed: () => setState(() { isNew = !isNew; error = ''; }),
             child: Text(isNew ? 'عندي حساب، عايز أدخل' : 'معنديش حساب، عايز أسجل')),
+     ), 
+          TextButton(
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const PhoneLoginPage())),
+            child: const Text('الدخول برقم الفون'),
+          ),
         ]),
       ),
     );
@@ -851,15 +859,52 @@ class _HomePageState extends State<HomePage> {
       },
     );
   }
-
+Widget profileTab() {
+  final user = FirebaseAuth.instance.currentUser;
+  return ListView(
+    padding: const EdgeInsets.all(24),
+    children: [
+      const CircleAvatar(
+        radius: 40,
+        child: Icon(Icons.person, size: 40),
+      ),
+      const SizedBox(height: 16),
+      Text(
+        user?.phoneNumber ?? 'مستخدم',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      const SizedBox(height: 24),
+      ElevatedButton.icon(
+        onPressed: () async {
+          await FirebaseAuth.instance.signOut();
+          if (!mounted) return;
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (_) => PhoneLoginPage(),
+            ),
+            (r) => false,
+          );
+        },
+        icon: const Icon(Icons.logout),
+        label: const Text('تسجيل الخروج'),
+      ),
+    ],
+  );
+}
   @override
   Widget build(BuildContext context) {
-    final titles = ['كل حاجة', 'المفضلة', 'السلة', 'طلباتي'];
+    final titles = ['كل حاجة', 'المفضلة', 'السلة', 'طلباتي', 'حسابي'];
     final tabs = [
       homeTab(),
       gridOf(favorites.toList()),
       cartTab(),
       ordersTab(),
+      profileTab(),
     ];
 
     return Scaffold(
@@ -900,7 +945,148 @@ class _HomePageState extends State<HomePage> {
           ),
           const NavigationDestination(
               icon: Icon(Icons.receipt_long), label: 'طلباتي'),
+          NavigationDestination(icon: Icon(Icons.person), label: 'حسابي'),
         ],
+      ),
+    );
+  }
+}
+class PhoneLoginPage extends StatefulWidget {
+  const PhoneLoginPage({super.key});
+  @override
+  State<PhoneLoginPage> createState() => _PhoneLoginPageState();
+}
+
+class _PhoneLoginPageState extends State<PhoneLoginPage> {
+  final phoneCtrl = TextEditingController();
+  final codeCtrl = TextEditingController();
+  String? verificationId;
+  bool loading = false;
+
+  Future<void> sendCode() async {
+    setState(() => loading = true);
+    var phone = phoneCtrl.text.trim();
+    if (phone.startsWith('0')) phone = '+20${phone.substring(1)}';
+    await FirebaseAuth.instance.verifyPhoneNumber(
+      phoneNumber: phone,
+      verificationCompleted: (cred) async {
+        await FirebaseAuth.instance.signInWithCredential(cred);
+        if (mounted) {
+          Navigator.pushReplacement(context,
+              MaterialPageRoute(builder: (_) => const HomePage()));
+        }
+      },
+      verificationFailed: (e) {
+        setState(() => loading = false);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message ?? 'حصل غلط')));
+      },
+      codeSent: (id, _) {
+        setState(() {
+          verificationId = id;
+          loading = false;
+        });
+      },
+      codeAutoRetrievalTimeout: (id) => verificationId = id,
+    );
+  }
+
+  Future<void> verifyCode() async {
+    setState(() => loading = true);
+    try {
+      final cred = PhoneAuthProvider.credential(
+          verificationId: verificationId!, smsCode: codeCtrl.text.trim());
+      await FirebaseAuth.instance.signInWithCredential(cred);
+      if (mounted) {
+        Navigator.pushReplacement(context,
+            MaterialPageRoute(builder: (_) => const HomePage()));
+      }
+    } catch (e) {
+      setState(() => loading = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('الكود غلط')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('الدخول برقم الفون')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(children: [
+          TextField(
+            controller: phoneCtrl,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(
+                labelText: 'رقم الفون', hintText: '01xxxxxxxxx'),
+          ),
+          const SizedBox(height: 16),
+          if (verificationId != null)
+            TextField(
+              controller: codeCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'كود التأكيد'),
+            ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: loading
+                ? null
+                : (verificationId == null ? sendCode : verifyCode),
+            child: Text(loading
+                ? 'استنى...'
+                : (verificationId == null ? 'ابعت الكود' : 'تأكيد')),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
+    return Scaffold(
+      appBar: AppBar(title: const Text('الملف الشخصي')),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            CircleAvatar(
+              radius: 50,
+              backgroundImage: user?.photoURL != null
+                  ? NetworkImage(user!.photoURL!)
+                  : null,
+              child: user?.photoURL == null
+                  ? const Icon(Icons.person, size: 50)
+                  : null,
+            ),
+            const SizedBox(height: 16),
+            Text(user?.displayName ?? 'عميلنا العزيز',
+                style: const TextStyle(
+                    fontSize: 20, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            if (user?.email != null) Text(user!.email!),
+            if (user?.phoneNumber != null) Text(user!.phoneNumber!),
+            const Spacer(),
+            ElevatedButton.icon(
+              onPressed: () async {
+                await FirebaseAuth.instance.signOut();
+                if (context.mounted) {
+                  Navigator.pushAndRemoveUntil(
+                    context,
+                    MaterialPageRoute(builder: (_) => const LoginPage()),
+                    (route) => false,
+                  );
+                }
+              },
+              icon: const Icon(Icons.logout),
+              label: const Text('تسجيل الخروج'),
+            ),
+          ],
+        ),
       ),
     );
   }
