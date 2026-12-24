@@ -205,12 +205,9 @@ class _LoginPageState extends State<LoginPage> {
           SizedBox(width: double.infinity, height: 50,
             child: ElevatedButton(onPressed: loading ? null : submit,
               child: Text(loading ? 'استنى...' : (isNew ? 'إنشاء حساب' : 'دخول')))),
-          ),
-     ), 
           TextButton(
             onPressed: () => setState(() { isNew = !isNew; error = ''; }),
             child: Text(isNew ? 'عندي حساب، عايز أدخل' : 'معنديش حساب، عايز أسجل')),
-          ), 
           TextButton(
             onPressed: () => Navigator.push(context,
                 MaterialPageRoute(builder: (_) => const PhoneLoginPage())),
