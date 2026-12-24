@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:image_picker/image_picker.dart';
 final ValueNotifier<ThemeMode> themeNotifier = ValueNotifier<ThemeMode>(ThemeMode.system);
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -450,7 +451,7 @@ class _HomePageState extends State<HomePage> {
     showDialog(
       context: context,
       builder: (dialogContext) {
-        return          co(
+        return AlertDialog(
           title: Text('خدمة العملاء'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
